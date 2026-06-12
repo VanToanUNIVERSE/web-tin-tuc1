@@ -724,7 +724,7 @@ input, textarea, select {
   display: grid;
   grid-template-columns: 5fr 4fr;
   gap: var(--space-xxl);
-  align-items: center;
+  align-items: start;
 }
 
 .hero-content {
@@ -788,6 +788,111 @@ input, textarea, select {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  transition: transform 0.6s ease;
+}
+
+/* ---- Hero mini carousel ---- */
+.hero-carousel {
+  display: grid;
+  grid-template-columns: 1fr;
+  align-items: start;
+}
+
+/* Stack all items in the same grid cell */
+.hero-carousel-item {
+  grid-area: 1 / 1;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  cursor: pointer;
+  transition: opacity 0.45s ease, transform 0.45s ease;
+  transform: translateY(8px);
+}
+
+/* Active slide is fully visible */
+.hero-carousel-item.active {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translateY(0);
+  z-index: 1;
+}
+
+/* Subtle zoom on active image */
+.hero-carousel-item .hero-illustration-card img {
+  transform: scale(1.0);
+}
+.hero-carousel-item.active .hero-illustration-card img {
+  transform: scale(1.03);
+}
+
+/* Thin gradient at bottom of image so info card merges */
+.hero-carousel-img-overlay {
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  height: 60px;
+  background: linear-gradient(to top, var(--color-surface-card), transparent);
+  pointer-events: none;
+}
+
+/* Info card */
+.hero-carousel-info {
+  margin-top: 14px;
+  padding: 14px 16px 16px;
+  background: var(--color-surface-card);
+  border-radius: var(--rounded-lg);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  border: 1px solid var(--color-hairline);
+  transition: box-shadow 0.2s ease;
+}
+
+.hero-carousel-item:hover .hero-carousel-info {
+  box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+}
+
+.hero-carousel-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--color-ink);
+  line-height: 1.4;
+  margin: 0;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.hero-carousel-meta {
+  display: flex;
+  gap: var(--space-md);
+  font-size: 12px;
+  color: var(--color-muted-soft);
+}
+
+/* Dot indicators */
+.hero-carousel-dots {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 14px;
+}
+
+.hero-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: var(--rounded-pill);
+  border: none;
+  background: var(--color-surface-strong);
+  cursor: pointer;
+  padding: 0;
+  transition: background 0.25s ease, width 0.25s ease;
+}
+
+.hero-dot.active {
+  background: var(--color-primary);
+  width: 22px;
 }
 
 /* Stats in hero */
@@ -2010,3 +2115,300 @@ textarea.admin-form-control {
 ::-webkit-scrollbar-track { background: var(--color-canvas); }
 ::-webkit-scrollbar-thumb { background: var(--color-surface-strong); border-radius: 3px; }
 ::-webkit-scrollbar-thumb:hover { background: var(--color-muted-soft); }
+
+/* ============================================================
+   AUTO-SLIDING BANNER CAROUSEL
+   ============================================================ */
+
+/* Section wrapper */
+.banner-carousel-section {
+  padding: var(--space-section) 0;
+  background: var(--color-primary);
+  position: relative;
+  overflow: hidden;
+}
+
+/* Inner header area sits on dark bg */
+.banner-carousel-section .container .section-header {
+  margin-bottom: var(--space-lg);
+}
+
+.banner-carousel-section .section-label {
+  color: rgba(255,255,255,0.55);
+}
+
+.banner-carousel-section .section-title {
+  color: #fff;
+}
+
+/* ---- Carousel controls (dots + arrows) ---- */
+.carousel-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: var(--rounded-md);
+  border: 1px solid rgba(255,255,255,0.2);
+  background: rgba(255,255,255,0.08);
+  color: white;
+  font-size: 18px;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background var(--transition), border-color var(--transition);
+  flex-shrink: 0;
+}
+
+.carousel-btn:hover {
+  background: rgba(255,255,255,0.2);
+  border-color: rgba(255,255,255,0.5);
+}
+
+.carousel-dots {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.carousel-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: var(--rounded-pill);
+  border: none;
+  background: rgba(255,255,255,0.3);
+  cursor: pointer;
+  padding: 0;
+  transition: background var(--transition), width var(--transition);
+}
+
+.carousel-dot.active {
+  background: white;
+  width: 24px;
+}
+
+/* ---- Carousel wrapper / track ---- */
+.carousel-wrapper {
+  overflow: hidden;
+  border-radius: var(--rounded-xl);
+  margin: 0 var(--space-xl);  /* horizontal margin so it doesn't bleed full edge */
+  max-width: 1280px;
+  margin-left: auto;
+  margin-right: auto;
+  padding: 0 var(--space-xl);
+}
+
+.carousel-track {
+  display: flex;
+  /* Width set by JS to total slides × 100% */
+  transition: transform 0.65s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  will-change: transform;
+}
+
+/* ---- Individual slide ---- */
+.carousel-slide {
+  flex: 0 0 100%;
+  width: 100%;
+  border-radius: var(--rounded-xl);
+  overflow: hidden;
+  position: relative;
+}
+
+.carousel-slide-inner {
+  display: block;
+  text-decoration: none;
+  position: relative;
+  height: 480px;
+  overflow: hidden;
+  border-radius: var(--rounded-xl);
+}
+
+/* Background image */
+.carousel-bg {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  transform: scale(1.05);
+  transition: transform 0.65s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+.carousel-slide-inner:hover .carousel-bg {
+  transform: scale(1.08);
+}
+
+/* Gradient overlay — bottom-heavy for text readability */
+.carousel-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to top,
+    rgba(10, 10, 10, 0.92) 0%,
+    rgba(10, 10, 10, 0.55) 45%,
+    rgba(10, 10, 10, 0.12) 70%,
+    rgba(10, 10, 10, 0.0) 100%
+  );
+  border-radius: inherit;
+}
+
+/* Text content */
+.carousel-content {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding: var(--space-xxl) var(--space-xxl) var(--space-xl);
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.carousel-meta {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  flex-wrap: wrap;
+  margin-bottom: var(--space-xs);
+}
+
+.carousel-title {
+  font-size: 32px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.5px;
+  color: white;
+  max-width: 680px;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.carousel-excerpt {
+  font-size: 15px;
+  color: rgba(255,255,255,0.75);
+  line-height: 1.55;
+  max-width: 560px;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.carousel-info {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  font-size: 13px;
+  color: rgba(255,255,255,0.6);
+  flex-wrap: wrap;
+}
+
+/* Slide counter (top-right) */
+.carousel-counter {
+  position: absolute;
+  top: var(--space-lg);
+  right: var(--space-lg);
+  z-index: 3;
+  background: rgba(0,0,0,0.45);
+  color: rgba(255,255,255,0.85);
+  font-size: 13px;
+  font-weight: 600;
+  padding: 5px 12px;
+  border-radius: var(--rounded-pill);
+  backdrop-filter: blur(6px);
+}
+
+/* Auto-play progress bar (bottom of slide) */
+.carousel-progress {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: rgba(255,255,255,0.15);
+  z-index: 4;
+  display: none;    /* only active slide shows this */
+  border-radius: 0 0 var(--rounded-xl) var(--rounded-xl);
+  overflow: hidden;
+}
+
+.carousel-progress.is-active {
+  display: block;
+}
+
+.carousel-progress-bar {
+  height: 100%;
+  background: white;
+  width: 0%;
+  border-radius: inherit;
+  /* animation set via JS */
+}
+
+@keyframes carousel-progress-fill {
+  from { width: 0%; }
+  to   { width: 100%; }
+}
+
+/* ---- Entrance animation for content on slide change ---- */
+@keyframes carousel-content-in {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.carousel-slide.is-active .carousel-content {
+  animation: carousel-content-in 0.55s ease forwards;
+}
+
+/* ---- Pause indicator ---- */
+.carousel-paused-indicator {
+  position: absolute;
+  top: var(--space-lg);
+  left: var(--space-lg);
+  z-index: 3;
+  background: rgba(0,0,0,0.45);
+  color: rgba(255,255,255,0.75);
+  font-size: 12px;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: var(--rounded-pill);
+  backdrop-filter: blur(6px);
+  opacity: 0;
+  transition: opacity var(--transition);
+  pointer-events: none;
+}
+
+.carousel-wrapper:hover .carousel-paused-indicator {
+  opacity: 1;
+}
+
+/* ---- Responsive ---- */
+@media (max-width: 1024px) {
+  .carousel-slide-inner { height: 400px; }
+  .carousel-title { font-size: 26px; }
+}
+
+@media (max-width: 768px) {
+  .banner-carousel-section { padding: var(--space-xxl) 0; }
+  .carousel-wrapper { padding: 0 var(--space-md); }
+  .carousel-slide-inner { height: 320px; }
+  .carousel-title { font-size: 20px; -webkit-line-clamp: 3; }
+  .carousel-excerpt { display: none; }
+  .carousel-content { padding: var(--space-lg) var(--space-lg) var(--space-md); }
+  .carousel-info { font-size: 12px; gap: var(--space-sm); }
+  .carousel-counter { font-size: 12px; top: var(--space-sm); right: var(--space-sm); }
+}
+
+@media (max-width: 480px) {
+  .carousel-slide-inner { height: 260px; }
+  .carousel-title { font-size: 17px; }
+  .carousel-meta .badge:last-child { display: none; }
+}
+
